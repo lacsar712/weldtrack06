@@ -41,6 +41,10 @@ func (BodyValidator) Validate(it Item) error {
 }
 
 func ApplyValidated(v Validator, s Store, it Item) error {
-	_ = v.Validate(it)
+	// 焊轨作业线·校验提交:轨缝间隙校验失败须沿 apply 链路当场返回,
+	// 禁止无视校验结果继续 Commit 致脏焊点静默落库。校验通过方可提交。
+	if err := v.Validate(it); err != nil {
+		return err
+	}
 	return s.Commit(it)
 }
